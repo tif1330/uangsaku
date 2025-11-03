@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ringkasan Bulanan - UangSaku</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { 
+      margin: 0; 
+      padding: 0; 
+      box-sizing: border-box; 
+    }
+    
+    body { 
+      font-family: 'Inter', 'Segoe UI', sans-serif; 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .container { 
+      max-width: 900px; 
+      margin: auto; 
+      background: white; 
+      padding: 25px; 
+      border-radius: 20px; 
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      animation: slideIn 0.5s ease-out;
+    }
+    
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    h1 { 
+      font-size: 2em;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+      font-weight: 800;
+    }
+    
+    .subtitle { 
+      color: #7f8c8d; 
+      font-size: 0.9em;
+    }
+    
+    .nav-links {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    
+    .nav-btn {
+      padding: 10px 20px;
+      background: #e9ecef;
+      color: #495057;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+      font-size: 14px;
+    }
+    
+    .nav-btn:hover {
+      background: #dee2e6;
+      transform: translateY(-2px);
+    }
+    
+    .nav-btn.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .month-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 20px 0;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 12px;
+    }
+    
+    .month-nav a {
+      padding: 8px 16px;
+      background: white;
+      color: #495057;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 2px solid #e9ecef;
+    }
+    
+    .month-nav a:hover {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+      transform: scale(1.05);
+    }
+    
+    .month-title {
+      font-size: 1.3em;
+      font-weight: 700;
+      color: #495057;
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin: 25px 0;
+    }
+    
+    .stat-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .stat-card.secondary {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .stat-card.tertiary {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+    
+    .stat-label {
+      font-size: 0.85em;
+      opacity: 0.9;
+      margin-bottom: 8px;
+    }
+    
+    .stat-value {
+      font-size: 1.8em;
+      font-weight: 800;
+    }
+    
+    .daily-breakdown {
+      margin: 25px 0;
+    }
+    
+    .daily-breakdown h2 {
+      color: #495057;
+      margin-bottom: 15px;
+      font-size: 1.2em;
+    }
+    
+    .daily-item {
+      background: #f8f9fa;
+      padding: 12px 15px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 4px solid #667eea;
+      transition: all 0.3s ease;
+    }
+    
+    .daily-item:hover {
+      background: #e9ecef;
+      transform: translateX(5px);
+    }
+    
+    .daily-date {
+      font-weight: 600;
+      color: #495057;
+    }
+    
+    .daily-amount {
+      font-size: 1.1em;
+      font-weight: 700;
+      color: #667eea;
+    }
+    
+    table { 
+      width: 100%; 
+      border-collapse: collapse; 
+      margin-top: 20px;
+    }
+    
+    th, td { 
+      padding: 12px; 
+      text-align: left;
+    }
+    
+    th { 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.85em;
+      letter-spacing: 0.5px;
+    }
+    
+    th:first-child {
+      border-top-left-radius: 10px;
+    }
+    
+    th:last-child {
+      border-top-right-radius: 10px;
+    }
+    
+    tbody tr {
+      border-bottom: 1px solid #f1f3f5;
+      transition: all 0.3s ease;
+    }
+    
+    tbody tr:hover {
+      background: #f8f9fa;
+    }
+    
+    .empty { 
+      text-align: center; 
+      color: #95a5a6; 
+      padding: 40px;
+      font-size: 1.1em;
+    }
+    
+    .empty i {
+      font-size: 3em;
+      margin-bottom: 15px;
+      display: block;
+    }
+    
+    .user-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 0.9em;
+    }
+    
+    .user-name {
+      color: #495057;
+      font-weight: 600;
+    }
+    
+    .logout-btn {
+      padding: 6px 15px;
+      background: #dc3545;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.85em;
+    }
+    
+    .logout-btn:hover {
+      background: #c82333;
+      transform: translateY(-1px);
+    }
+    
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+      
+      .container {
+        padding: 15px;
+        border-radius: 15px;
+      }
+      
+      .header {
+        margin-bottom: 20px;
+      }
+      
+      h1 {
+        font-size: 1.5em;
+      }
+      
+      .subtitle {
+        font-size: 0.8em;
+      }
+      
+      .nav-links {
+        gap: 8px;
+      }
+      
+      .nav-btn {
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+      
+      .month-nav {
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px;
+      }
+      
+      .month-nav a {
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+      
+      .month-title {
+        font-size: 1.1em;
+      }
+      
+      .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      
+      .stat-card {
+        padding: 15px;
+      }
+      
+      .stat-value {
+        font-size: 1.5em;
+      }
+      
+      .daily-item {
+        padding: 10px 12px;
+        font-size: 0.9em;
+      }
+      
+      table {
+        font-size: 0.85em;
+      }
+      
+      th, td {
+        padding: 8px 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1><i class="fas fa-chart-line"></i> Ringkasan Bulanan</h1>
+      <p class="subtitle">Analisis Pengeluaran per Bulan</p>
+    </div>
+
+    <!-- User Info -->
+    <div class="user-info">
+      <span class="user-name">
+        <i class="fas fa-user-circle"></i> {{ user.username }}
+      </span>
+      <a href="{% url 'logout' %}" class="logout-btn">
+        <i class="fas fa-sign-out-alt"></i> Keluar
+      </a>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-links">
+      <a href="{% url 'expense_list' %}" class="nav-btn">
+        <i class="fas fa-calendar-day"></i> Harian
+      </a>
+      <a href="{% url 'monthly_summary' %}" class="nav-btn active">
+        <i class="fas fa-calendar-alt"></i> Bulanan
+      </a>
+    </div>
+
+    <!-- Month Navigation -->
+    <div class="month-nav">
+      <a href="?month={{ prev_month }}&year={{ prev_year }}">
+        <i class="fas fa-chevron-left"></i> Sebelumnya
+      </a>
+      <div class="month-title">{{ month_name }} {{ selected_year }}</div>
+      <a href="?month={{ next_month }}&year={{ next_year }}">
+        Selanjutnya <i class="fas fa-chevron-right"></i>
+      </a>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Pengeluaran</div>
+        <div class="stat-value">Rp {{ total|floatformat:0 }}</div>
+      </div>
+      <div class="stat-card secondary">
+        <div class="stat-label">Rata-rata / Hari</div>
+        <div class="stat-value">Rp {{ average_per_day|floatformat:0 }}</div>
+      </div>
+      <div class="stat-card tertiary">
+        <div class="stat-label">Hari Ada Pengeluaran</div>
+        <div class="stat-value">{{ days_with_expenses }} hari</div>
+      </div>
+    </div>
+
+    <!-- Daily Breakdown -->
+    {% if daily_totals %}
+      <div class="daily-breakdown">
+        <h2><i class="fas fa-list"></i> Rincian Harian</h2>
+        {% for daily in daily_totals %}
+          <div class="daily-item">
+            <span class="daily-date">
+              <i class="fas fa-calendar"></i> {{ daily.date|date:"d M Y (l)" }}
+            </span>
+            <span class="daily-amount">Rp {{ daily.daily_total|floatformat:0 }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- Detailed List -->
+    {% if expenses %}
+      <h2 style="margin-top: 30px; color: #495057; margin-bottom: 15px;">
+        <i class="fas fa-file-invoice-dollar"></i> Semua Pengeluaran
+      </h2>
+      <table>
+        <thead>
+          <tr>
+            <th><i class="fas fa-calendar"></i> Tanggal</th>
+            <th><i class="fas fa-clipboard-list"></i> Deskripsi</th>
+            <th><i class="fas fa-money-bill-wave"></i> Jumlah</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in expenses %}
+            <tr>
+              <td>{{ e.date|date:"d M Y" }}</td>
+              <td>{{ e.description }}</td>
+              <td><strong>Rp {{ e.amount|floatformat:0 }}</strong></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="empty">
+        <i class="fas fa-inbox"></i>
+        <p>Belum ada pengeluaran di bulan ini.</p>
+      </div>
+    {% endif %}
+  </div>
+</body>
+</html>

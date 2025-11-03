@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>UangSaku - Pengeluaran Harian</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { 
+      margin: 0; 
+      padding: 0; 
+      box-sizing: border-box; 
+    }
+    
+    body { 
+      font-family: 'Inter', 'Segoe UI', sans-serif; 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .container { 
+      max-width: 900px; 
+      margin: auto; 
+      background: white; 
+      padding: 25px; 
+      border-radius: 20px; 
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      animation: slideIn 0.5s ease-out;
+    }
+    
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    h1 { 
+      font-size: 2em;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+      font-weight: 800;
+    }
+    
+    .subtitle { 
+      color: #7f8c8d; 
+      font-size: 0.9em;
+    }
+    
+    .card {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 12px;
+      margin: 20px 0;
+      border: 1px solid #e9ecef;
+    }
+    
+    .form-group { 
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 10px;
+      margin: 15px 0;
+    }
+    
+    input, button { 
+      padding: 12px 14px; 
+      border: 2px solid #e9ecef; 
+      border-radius: 10px; 
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+    
+    input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    button { 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white; 
+      cursor: pointer; 
+      font-weight: 600; 
+      border: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+    }
+    
+    button:hover { 
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .btn-edit {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      padding: 8px 16px;
+      font-size: 13px;
+    }
+    
+    .btn-delete {
+      background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+      padding: 8px 16px;
+      font-size: 13px;
+    }
+    
+    .filter { 
+      display: flex;
+      gap: 12px;
+      margin: 20px 0;
+    }
+    
+    .filter input {
+      flex: 1;
+    }
+    
+    .total-card { 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+      margin: 20px 0;
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+    
+    .total-label {
+      font-size: 0.85em;
+      opacity: 0.9;
+      margin-bottom: 6px;
+    }
+    
+    .total-amount { 
+      font-size: 1.8em; 
+      font-weight: 800;
+    }
+    
+    table { 
+      width: 100%; 
+      border-collapse: collapse; 
+      margin-top: 20px;
+    }
+    
+    th, td { 
+      padding: 16px; 
+      text-align: left;
+    }
+    
+    th { 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.85em;
+      letter-spacing: 0.5px;
+    }
+    
+    th:first-child {
+      border-top-left-radius: 10px;
+    }
+    
+    th:last-child {
+      border-top-right-radius: 10px;
+    }
+    
+    tbody tr {
+      border-bottom: 1px solid #f1f3f5;
+      transition: all 0.3s ease;
+    }
+    
+    tbody tr:hover {
+      background: #f8f9fa;
+      transform: scale(1.01);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .msg { 
+      padding: 15px 20px; 
+      margin: 15px 0; 
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideDown 0.3s ease-out;
+    }
+    
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .success { 
+      background: #d4edda; 
+      color: #155724; 
+      border-left: 4px solid #28a745;
+    }
+    
+    .error { 
+      background: #f8d7da; 
+      color: #721c24;
+      border-left: 4px solid #dc3545;
+    }
+    
+    .empty { 
+      text-align: center; 
+      color: #95a5a6; 
+      padding: 40px;
+      font-size: 1.1em;
+    }
+    
+    .empty i {
+      font-size: 3em;
+      margin-bottom: 15px;
+      display: block;
+    }
+    
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+      
+      .container {
+        padding: 15px;
+        border-radius: 15px;
+      }
+      
+      .header {
+        margin-bottom: 20px;
+      }
+      
+      .form-group { 
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin: 12px 0;
+      }
+      
+      h1 {
+        font-size: 1.5em;
+      }
+      
+      .subtitle {
+        font-size: 0.8em;
+      }
+      
+      input, button {
+        padding: 10px 12px;
+        font-size: 13px;
+      }
+      
+      .card {
+        padding: 15px;
+        margin: 15px 0;
+      }
+      
+      .total-card {
+        padding: 15px;
+        margin: 15px 0;
+      }
+      
+      .total-label {
+        font-size: 0.75em;
+      }
+      
+      .total-amount {
+        font-size: 1.5em;
+      }
+      
+      table {
+        font-size: 0.85em;
+      }
+      
+      th, td {
+        padding: 8px 4px;
+      }
+      
+      .btn-edit, .btn-delete {
+        padding: 6px 10px;
+        font-size: 11px;
+      }
+      
+      .actions {
+        flex-direction: row;
+        gap: 4px;
+      }
+      
+      .msg {
+        padding: 10px 12px;
+        font-size: 0.9em;
+      }
+      
+      .nav-links {
+        gap: 8px;
+      }
+      
+      .nav-btn {
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+    }
+    
+    .icon {
+      font-size: 1.2em;
+    }
+    
+    .nav-links {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    
+    .nav-btn {
+      padding: 10px 20px;
+      background: #e9ecef;
+      color: #495057;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+      font-size: 14px;
+    }
+    
+    .nav-btn:hover {
+      background: #dee2e6;
+      transform: translateY(-2px);
+    }
+    
+    .nav-btn.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .user-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 0.9em;
+    }
+    
+    .user-name {
+      color: #495057;
+      font-weight: 600;
+    }
+    
+    .logout-btn {
+      padding: 6px 15px;
+      background: #dc3545;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.85em;
+    }
+    
+    .logout-btn:hover {
+      background: #c82333;
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1><i class="fas fa-wallet"></i> UangSaku</h1>
+      <p class="subtitle">Kelola Pengeluaran Harianmu dengan Mudah</p>
+    </div>
+
+    <!-- User Info -->
+    <div class="user-info">
+      <span class="user-name">
+        <i class="fas fa-user-circle"></i> {{ user.username }}
+      </span>
+      <a href="{% url 'logout' %}" class="logout-btn">
+        <i class="fas fa-sign-out-alt"></i> Keluar
+      </a>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-links">
+      <a href="{% url 'expense_list' %}" class="nav-btn active">
+        <i class="fas fa-calendar-day"></i> Harian
+      </a>
+      <a href="{% url 'monthly_summary' %}" class="nav-btn">
+        <i class="fas fa-calendar-alt"></i> Bulanan
+      </a>
+    </div>
+
+    <!-- Form Tambah -->
+    <div class="card">
+      <form method="post" action="{% url 'add_expense' %}" class="form-group">
+        {% csrf_token %}
+        <input type="text" name="description" placeholder="🛒 Deskripsi (Makan, Bensin, dll)" required />
+        <input type="number" step="0.01" name="amount" placeholder="💰 Jumlah (Rp)" required />
+        <input type="date" name="date" value="{{ today|date:'Y-m-d' }}" required />
+        <button type="submit">
+          <i class="fas fa-plus"></i> Tambah
+        </button>
+      </form>
+    </div>
+
+    <!-- Filter Tanggal -->
+    <form method="get" class="filter">
+      <input type="date" name="date" value="{{ selected_date|date:'Y-m-d' }}" />
+      <button type="submit">
+        <i class="fas fa-search"></i> Lihat
+      </button>
+    </form>
+
+    <!-- Pesan -->
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="msg {{ msg.tags }}">
+          <i class="fas fa-check-circle"></i>
+          <span>{{ msg }}</span>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <!-- Total -->
+    <div class="total-card">
+      <div class="total-label">Total Pengeluaran {{ selected_date|date:"d M Y" }}</div>
+      <div class="total-amount">Rp {{ total|floatformat:0 }}</div>
+    </div>
+
+    <!-- Daftar -->
+    {% if expenses %}
+      <table>
+        <thead>
+          <tr>
+            <th><i class="fas fa-clipboard-list"></i> Deskripsi</th>
+            <th><i class="fas fa-money-bill-wave"></i> Jumlah</th>
+            <th style="text-align: center;"><i class="fas fa-cog"></i> Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in expenses %}
+            <tr>
+              <td>{{ e.description }}</td>
+              <td><strong>Rp {{ e.amount|floatformat:0 }}</strong></td>
+              <td>
+                <div class="actions">
+                  <a href="{% url 'edit_expense' e.pk %}">
+                    <button type="button" class="btn-edit">
+                      <i class="fas fa-edit"></i> Edit
+                    </button>
+                  </a>
+                  <a href="{% url 'delete_expense' e.pk %}">
+                    <button type="button" class="btn-delete">
+                      <i class="fas fa-trash"></i> Hapus
+                    </button>
+                  </a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="empty">
+        <i class="fas fa-inbox"></i>
+        <p>Belum ada pengeluaran di tanggal ini.</p>
+      </div>
+    {% endif %}
+  </div>
+</body>
+</html>

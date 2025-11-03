@@ -1,0 +1,12 @@
+{% extends "admin/change_list.html" %}
+
+{% block result_list %}
+  {{ block.super }}
+  {% if total_expenses is not None %}
+    <div style="margin-top: 20px; padding: 15px; background-color: #e7f2fa; border-left: 4px solid #417690; border-radius: 4px;">
+      <strong style="font-size: 16px; color: #417690;">
+        💰 Total Pengeluaran: Rp {{ total_expenses|floatformat:0 }}
+      </strong>
+    </div>
+  {% endif %}
+{% endblock %}
